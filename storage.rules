@@ -1,0 +1,28 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Books and Files inside 'books/' folder
+    match /books/{allPaths=**} {
+      // Authenticated students can read books/files
+      allow read: if isAuthenticated();
+      // Only Admin can upload/delete/update
+      allow write: if isAdmin();
+    }
+
+    // Default: no one else
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
