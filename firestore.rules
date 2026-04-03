@@ -22,6 +22,12 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if isOwner(uid);
       allow read: if isAdmin();
+      
+      // Watch History subcollection
+      match /watchHistory/{videoId} {
+        allow read, write: if isOwner(uid);
+        allow read: if isAdmin();
+      }
     }
 
     // Videos, Books, Exams: All authenticated can read, Admin writes
@@ -45,12 +51,6 @@ service cloud.firestore {
       allow create: if isAuthenticated() && request.auth.uid == request.resource.data.studentId;
       allow read: if (isAuthenticated() && request.auth.uid == resource.data.studentId) || isAdmin();
       allow update: if isAdmin();
-    }
-
-    // Watch History: Student manages own, Admin reads
-    match /watchHistory/{uid}/{document=**} {
-      allow read, write: if isOwner(uid);
-      allow read: if isAdmin();
     }
 
     // AI Math Tutor Chats: Student managed
